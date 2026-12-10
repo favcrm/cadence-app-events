@@ -1,0 +1,53 @@
+{
+  "contract": "app-chat/v1",
+  "app": "events",
+  "contexts": [
+    {
+      "id": "events",
+      "label": "Events",
+      "prompts": [
+        "Summarize upcoming published and draft events",
+        "Check campaign exclusion readiness for active events",
+        "Which events still have open ticket capacity?"
+      ],
+      "record": {
+        "label": "Event",
+        "prompts": [
+          "Audit session quotas and registrations for this event",
+          "Check campaign exclusions readiness for this event"
+        ]
+      }
+    },
+    {
+      "id": "sessions",
+      "label": "Sessions",
+      "prompts": [
+        "Compare confirmed attendance vs quota across sessions",
+        "Show sessions with pending online holds"
+      ]
+    },
+    {
+      "id": "registrations",
+      "label": "Registrations",
+      "prompts": [
+        "List manual payment holds (no expiry) vs 15-minute online holds",
+        "Inspect immutable price snapshots and settled invoices"
+      ],
+      "record": {
+        "label": "Registration",
+        "prompts": [
+          "Check hold expiry state for this registration",
+          "Verify whether quantity is locked after payment settlement"
+        ]
+      }
+    },
+    {
+      "id": "checkin",
+      "label": "Check-in",
+      "prompts": [
+        "Find guests who have not checked in yet",
+        "Summarize present vs absent counts for this session"
+      ]
+    }
+  ]
+}

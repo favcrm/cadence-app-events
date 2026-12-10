@@ -1,0 +1,116 @@
+{
+  "contract": "app-screens/v2",
+  "app": "events",
+  "entry": "client.js",
+  "startup": [
+    "runtime.js",
+    "client.js"
+  ],
+  "assets": [
+    {
+      "name": "runtime.js",
+      "media_type": "text/javascript",
+      "size": 191024,
+      "sha256": "sha256:635a37946c384c96c7ed9cfa73695838cc8298fae3ca1dd04925ccc5ac06af51"
+    },
+    {
+      "name": "client.js",
+      "media_type": "text/javascript",
+      "size": 109684,
+      "sha256": "sha256:3907d3bcdbc43582946cfefde5637d59c4a881295c47fd6a6c5802ec86e25e12"
+    },
+    {
+      "name": "events.css",
+      "media_type": "text/css",
+      "size": 27270,
+      "sha256": "sha256:ed74046db47007117fa38d34ccca937ddb10b8489b1466b63e6f58795c8148c7"
+    }
+  ],
+  "provenance": {
+    "source_digest": "sha256:545227f3cef276de0b42ed915ea1a1cf8ab52a4f2cb4287cdad1a9e7d299a3c5",
+    "sdk_digest": "sha256:fd65c974511e63b3996e9fa7e438fb4e39df5f508d11636116ef150fcc123e35",
+    "toolchain_digest": "sha256:e21cfc8222db408abe6ba5a482520639d9cf4b96481c19aff4b4246af8a65e42"
+  },
+  "host_contract": "screen-records.v1",
+  "may": [
+    "records.call"
+  ],
+  "tools": {},
+  "operations": [
+    "mcp.connections.list",
+    "mcp.connect",
+    "mcp.call",
+    "mcp.write",
+    "screen.route.patch"
+  ],
+  "navigation": {
+    "section_query": "events",
+    "default_section": "events",
+    "sections": [
+      {
+        "id": "events",
+        "label": "Events",
+        "i18n": {
+          "zh-TW": {
+            "label": "活動總覽"
+          }
+        }
+      },
+      {
+        "id": "sessions",
+        "label": "Sessions",
+        "i18n": {
+          "zh-TW": {
+            "label": "場次時段"
+          }
+        }
+      },
+      {
+        "id": "registrations",
+        "label": "Registrations",
+        "i18n": {
+          "zh-TW": {
+            "label": "報名名單"
+          }
+        }
+      },
+      {
+        "id": "checkin",
+        "label": "Check-in",
+        "i18n": {
+          "zh-TW": {
+            "label": "現場報到"
+          }
+        }
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "event",
+      "label": {
+        "en": "Event by id",
+        "zh-TW": "指定活動"
+      },
+      "section": "events",
+      "params": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "id": "registration",
+      "label": {
+        "en": "Registration by id",
+        "zh-TW": "指定報名"
+      },
+      "section": "registrations",
+      "params": {
+        "id": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}
