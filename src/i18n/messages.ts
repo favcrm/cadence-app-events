@@ -23,6 +23,12 @@ export const MESSAGES = {
     "conn.unconnected.memberBody":
       "An external provider is not connected yet. Ask a workspace owner to connect it first.",
     "conn.connectCta": "Connect provider",
+    "conn.scopeMissing.title": "Authorize event permissions",
+    "conn.scopeMissing.body":
+      "Your connected provider workspace does not yet include the events:read permission required by this app. Authorize event access once to load events and registrations.",
+    "conn.scopeMissing.memberBody":
+      "Your connected provider workspace is missing event permissions. Ask a workspace owner to authorize events:read in this app.",
+    "conn.scopeMissing.cta": "Authorize events",
     "conn.pending.title": "Authorization pending",
     "conn.pending.body": "Finish OAuth sign-in in the provider window, then refresh.",
     "conn.expired.title": "Connection expired",
@@ -139,6 +145,12 @@ export const MESSAGES = {
       "需由工作區擁有者透過 OAuth 2.1 完成外部帳戶授權後，才能載入活動、報名保留與報到資料。",
     "conn.unconnected.memberBody": "尚未連結外部活動帳戶，請聯繫工作區擁有者完成授權。",
     "conn.connectCta": "連結帳戶",
+    "conn.scopeMissing.title": "授權活動存取權限",
+    "conn.scopeMissing.body":
+      "您已連結的外部工作區尚未授予此應用程式所需的 events:read 權限。請完成一次增量授權以載入活動與報名資料。",
+    "conn.scopeMissing.memberBody":
+      "目前已連結的外部工作區缺少活動權限，請聯繫工作區擁有者在此應用程式授權 events:read。",
+    "conn.scopeMissing.cta": "授權活動權限",
     "conn.pending.title": "等待授權完成",
     "conn.pending.body": "請於開啟的視窗完成 OAuth 登入，完成後按重新整理。",
     "conn.expired.title": "授權已過期",

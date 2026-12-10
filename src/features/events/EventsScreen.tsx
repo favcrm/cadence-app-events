@@ -78,7 +78,10 @@ function Mounted() {
   const loadRegistrations = useCallback(
     async (connectionId: string, eventId: string) => {
       if (!adapter || !eventId) return;
-      const res = await adapter.listEventRegistrations(connectionId, eventId);
+      const res = await adapter.listEventRegistrations(
+        connState?.connection ?? connectionId,
+        eventId,
+      );
       setRegistrations(res.items);
     },
     [adapter],
@@ -92,7 +95,7 @@ function Mounted() {
       const resolution = await adapter.listConnections();
       setConnState(resolution);
       if (resolution.state !== "active" || !resolution.connection) return;
-      const list = await adapter.listEvents(resolution.connection.id);
+      const list = await adapter.listEvents(resolution.connection);
       setEvents(list.items);
       const nextEventId =
         list.items.some((e) => e.id === selectedEventId)
@@ -148,7 +151,7 @@ function Mounted() {
     setCheckInBusyId(reg.id);
     setLoadErr(null);
     try {
-      const res = await adapter.checkInAttendee(connState.connection.id, {
+      const res = await adapter.checkInAttendee(connState.connection, {
         eventId: reg.eventId,
         sessionId: reg.sessionId,
         registrationId: reg.id,

@@ -2,10 +2,13 @@ import { describe, expect, test } from "bun:test";
 import {
   classifyRegistrationHold,
   createEventsMcpAdapter,
+  FAVCRM_EVENT_SCOPES,
+  FAVCRM_PUBLIC_MCP_ENDPOINT,
   filterCheckInQueue,
   formatMoneyMinor,
   hasEventsWriteScope,
   isQuantityLocked,
+  resolveFavCrmConnection,
 } from "../../src/domain/favcrm-mcp-adapter.ts";
 import {
   createSyntheticEventsAdapter,
@@ -143,7 +146,23 @@ describe("FavCRM MCP events adapter and domain guardrails", () => {
     expect(filterCheckInQueue(rows, "", "present").map((r) => r.id)).toEqual(["r1"]);
   });
 
-  test("sends mcp.connections.list, mcp.connect, mcp.call, and mcp.write with idempotency keys", async () => {
+  test("resolveFavCrmConnection requires events:read scope before treating active connection as connected", () => {
+    expect(resolveFavCrmConnection([]).state).toBe("unconnected");
+    expect(
+      resolveFavCrmConnection([
+        {
+          ...SYNTHETIC_CONNECTION_READ_ONLY,
+          oauth_scopes: ["bookings:read", "bookings:write"],
+        },
+      ]).state,
+    ).toBe("scope_missing");
+    expect(resolveFavCrmConnection([SYNTHETIC_CONNECTION_READ_ONLY]).state).toBe("active");
+    expect(
+      resolveFavCrmConnection([{ ...SYNTHETIC_CONNECTION_READ_ONLY, needs_review: true }]).state,
+    ).toBe("needs_review");
+  });
+
+  test("sends mcp.connections.list, mcp.connect, execute_tool mcp.call, and request_action mcp.write with idempotency keys", async () => {
     const calls = [];
     const synth = createSyntheticEventsAdapter({ readOnlyScope: false });
     const adapter = createEventsMcpAdapter(async (verb, args) => {
@@ -156,11 +175,23 @@ describe("FavCRM MCP events adapter and domain guardrails", () => {
     const conn = await adapter.listConnections();
     expect(conn.state).toBe("active");
 
-    await adapter.startConnect("events");
-    const list = await adapter.listEvents(SYNTHETIC_CONNECTION_FULL.id);
-    expect(list.items.length).toBeGreaterThan(0);
+    await adapter.startConnect("events", SYNTHETIC_CONNECTION_FULL.id);
+    const connectCall = calls.find((c) => c.verb === "mcp.connect");
+    expect(connectCall?.args).toEqual({
+      endpoint_url: FAVCRM_PUBLIC_MCP_ENDPOINT,
+      name: "FavCRM",
+      required_scopes: [...FAVCRM_EVENT_SCOPES],
+      section: "events",
+    });
 
-    const created = await adapter.createEvent(SYNTHETIC_CONNECTION_FULL.id, {
+    const list = await adapter.listEvents(SYNTHETIC_CONNECTION_FULL);
+    expect(list.items.length).toBeGreaterThan(0);
+    const readCall = calls.find((c) => c.verb === "mcp.call");
+    expect(readCall?.args?.tool_name).toBe("execute_tool");
+    expect(readCall?.args?.expected_revision).toBe(SYNTHETIC_CONNECTION_FULL.revision);
+    expect(readCall?.args?.arguments?.toolName).toBe("list_events");
+
+    const created = await adapter.createEvent(SYNTHETIC_CONNECTION_FULL, {
       name: "Winter Member Briefing",
       ticketPrice: 120,
     });
@@ -168,6 +199,8 @@ describe("FavCRM MCP events adapter and domain guardrails", () => {
 
     const writeCall = calls.find((c) => c.verb === "mcp.write");
     expect(writeCall).toBeTruthy();
+    expect(writeCall?.args?.tool_name).toBe("request_action");
+    expect(writeCall?.args?.arguments?.toolName).toBe("create_event");
     expect(writeCall?.args?.idempotency_key).toMatch(/^ev-create-/);
   });
 });

@@ -20,11 +20,8 @@ export const SYNTHETIC_CONNECTION_READ_ONLY: McpConnectionSummary = {
   instructions_drifted: false,
   last_check_outcome: "ok",
   tools: [
-    { name: "list_events", mode: "read", drifted: false, read_only: true },
-    { name: "list_event_registrations", mode: "read", drifted: false, read_only: true },
-    { name: "get_event_campaign_exclusions", mode: "read", drifted: false, read_only: true },
-    { name: "create_event", mode: "approval", drifted: false, read_only: false },
-    { name: "check_in_event_attendee", mode: "approval", drifted: false, read_only: false },
+    { name: "execute_tool", mode: "read", drifted: false, read_only: true },
+    { name: "request_action", mode: "approval", drifted: false, read_only: false },
   ],
 };
 
@@ -244,7 +241,16 @@ export function createSyntheticEventsAdapter(options: { readOnlyScope?: boolean 
 
   const writeAllowed = !options.readOnlyScope;
 
-  function callTool(tool: string, args: Record<string, unknown> = {}) {
+  function callTool(rawTool: string, rawArgs: Record<string, unknown> = {}) {
+    let tool = rawTool;
+    let args = rawArgs;
+    if ((rawTool === "execute_tool" || rawTool === "request_action") && typeof rawArgs.toolName === "string") {
+      tool = rawArgs.toolName;
+      args =
+        rawArgs.arguments && typeof rawArgs.arguments === "object" && !Array.isArray(rawArgs.arguments)
+          ? (rawArgs.arguments as Record<string, unknown>)
+          : {};
+    }
     if (tool === "list_events") {
       const status = typeof args.status === "string" ? args.status : "";
       const search = typeof args.search === "string" ? args.search.toLowerCase() : "";

@@ -22,7 +22,7 @@ import type {
 
 export const FAVCRM_PUBLIC_MCP_ENDPOINT = "https://api.favcrm.io/mcp/oauth";
 export const FAVCRM_CONNECTION_NAME = "FavCRM";
-export const FAVCRM_EVENT_SCOPES = ["events:read", "events:write"] as const;
+export const FAVCRM_EVENT_SCOPES = ["events:read"] as const;
 export const ONLINE_HOLD_WINDOW_MS = 15 * 60 * 1000;
 
 let keySeq = 0;
@@ -45,9 +45,14 @@ export function formatMoneyMinor(minor: number, currency = "HKD"): string {
   return `${code} ${major}`;
 }
 
+export function hasEventsReadScope(connection: McpConnectionSummary | null): boolean {
+  if (!connection || connection.status !== "active") return false;
+  return Array.isArray(connection.oauth_scopes) && connection.oauth_scopes.includes("events:read");
+}
+
 export function hasEventsWriteScope(connection: McpConnectionSummary | null): boolean {
   if (!connection || connection.status !== "active") return false;
-  return connection.oauth_scopes.includes("events:write");
+  return Array.isArray(connection.oauth_scopes) && connection.oauth_scopes.includes("events:write");
 }
 
 /**
@@ -361,9 +366,13 @@ export function resolveFavCrmConnection(connections: McpConnectionSummary[]): Co
   }
   const active = connections.find((c) => c.status === "active");
   if (active) {
-    return active.needs_review || active.instructions_drifted
-      ? { state: "needs_review", connection: active }
-      : { state: "active", connection: active };
+    if (active.needs_review || active.instructions_drifted) {
+      return { state: "needs_review", connection: active };
+    }
+    if (!hasEventsReadScope(active)) {
+      return { state: "scope_missing", connection: active };
+    }
+    return { state: "active", connection: active };
   }
   const review = connections.find((c) => c.status === "needs_review");
   if (review) return { state: "needs_review", connection: review };
@@ -374,7 +383,52 @@ export function resolveFavCrmConnection(connections: McpConnectionSummary[]): Co
   return { state: "unconnected", connection: connections[0] ?? null };
 }
 
+type ConnectionTarget = string | Pick<McpConnectionSummary, "id" | "revision">;
+
+function connectionTarget(conn: ConnectionTarget): { id: string; revision?: number } {
+  return typeof conn === "string" ? { id: conn } : { id: conn.id, revision: conn.revision };
+}
+
 export function createEventsMcpAdapter(call: HostCall) {
+  const runRead = async (
+    conn: ConnectionTarget,
+    toolName: string,
+    args: Record<string, unknown> = {},
+  ): Promise<Record<string, unknown>> => {
+    const target = connectionTarget(conn);
+    const raw = await call("mcp.call", {
+      connection_id: target.id,
+      tool_name: "execute_tool",
+      arguments: { toolName, arguments: args },
+      ...(target.revision !== undefined ? { expected_revision: target.revision } : {}),
+    });
+    const unwrapped = unwrapMcpToolResult(raw);
+    return asRecord(unwrapped.data) ?? unwrapped;
+  };
+
+  const runWrite = async (
+    conn: ConnectionTarget,
+    toolName: string,
+    args: Record<string, unknown>,
+    idempotencyPrefix: string,
+  ): Promise<Record<string, unknown>> => {
+    const target = connectionTarget(conn);
+    const idempotencyKey = nextIdempotencyKey(idempotencyPrefix);
+    const raw = await call(
+      "mcp.write",
+      {
+        connection_id: target.id,
+        tool_name: "request_action",
+        arguments: { toolName, arguments: args, idempotencyKey },
+        ...(target.revision !== undefined ? { expected_revision: target.revision } : {}),
+        idempotency_key: idempotencyKey,
+      },
+      { keepAliveOnForbidden: true },
+    );
+    const unwrapped = unwrapMcpToolResult(raw);
+    return asRecord(unwrapped.data) ?? unwrapped;
+  };
+
   return {
     async listConnections(): Promise<ConnectionResolution> {
       try {
@@ -395,59 +449,45 @@ export function createEventsMcpAdapter(call: HostCall) {
       }
     },
 
-    async startConnect(section: "events" | "sessions" | "registrations" | "checkin", connectionId?: string | null) {
+    async startConnect(section: "events" | "sessions" | "registrations" | "checkin", _connectionId?: string | null) {
       return await call(
         "mcp.connect",
-        connectionId
-          ? { connection_id: connectionId, section, required_scopes: [...FAVCRM_EVENT_SCOPES] }
-          : {
-              endpoint_url: FAVCRM_PUBLIC_MCP_ENDPOINT,
-              name: FAVCRM_CONNECTION_NAME,
-              required_scopes: [...FAVCRM_EVENT_SCOPES],
-              section,
-            },
+        {
+          endpoint_url: FAVCRM_PUBLIC_MCP_ENDPOINT,
+          name: FAVCRM_CONNECTION_NAME,
+          required_scopes: [...FAVCRM_EVENT_SCOPES],
+          section,
+        },
         { keepAliveOnForbidden: true },
       );
     },
 
     async listEvents(
-      connectionId: string,
+      conn: ConnectionTarget,
       params: { status?: EventLifecycleStatus; search?: string; limit?: number; offset?: number } = {},
     ): Promise<EventListResult> {
-      const data = unwrapMcpToolResult(
-        await call("mcp.call", {
-          connection_id: connectionId,
-          tool_name: "list_events",
-          arguments: {
-            ...(params.status ? { status: params.status } : {}),
-            ...(params.search?.trim() ? { search: params.search.trim() } : {}),
-            limit: params.limit ?? 20,
-            offset: params.offset ?? 0,
-          },
-        }),
-      );
+      const data = await runRead(conn, "list_events", {
+        ...(params.status ? { status: params.status } : {}),
+        ...(params.search?.trim() ? { search: params.search.trim() } : {}),
+        limit: params.limit ?? 20,
+        offset: params.offset ?? 0,
+      });
       const rawItems = Array.isArray(data.items) ? data.items : [];
       const items = rawItems.map(mapEvent).filter((e): e is EventRecord => e !== null);
       return { items, total: asNumber(data.total, items.length) };
     },
 
     async listEventRegistrations(
-      connectionId: string,
+      conn: ConnectionTarget,
       eventId: string,
       params: { statuses?: RegistrationStatus[]; limit?: number; offset?: number } = {},
     ): Promise<RegistrationListResult> {
-      const data = unwrapMcpToolResult(
-        await call("mcp.call", {
-          connection_id: connectionId,
-          tool_name: "list_event_registrations",
-          arguments: {
-            eventId,
-            ...(params.statuses?.length ? { statuses: params.statuses } : {}),
-            limit: params.limit ?? 50,
-            offset: params.offset ?? 0,
-          },
-        }),
-      );
+      const data = await runRead(conn, "list_event_registrations", {
+        eventId,
+        ...(params.statuses?.length ? { statuses: params.statuses } : {}),
+        limit: params.limit ?? 50,
+        offset: params.offset ?? 0,
+      });
       const eventObj = asRecord(data.event);
       const eventTitle = asString(eventObj?.title, "");
       const rawItems = Array.isArray(data.items) ? data.items : [];
@@ -463,16 +503,10 @@ export function createEventsMcpAdapter(call: HostCall) {
     },
 
     async getCampaignExclusions(
-      connectionId: string,
+      conn: ConnectionTarget,
       eventId: string,
     ): Promise<CampaignExclusionSummary> {
-      const data = unwrapMcpToolResult(
-        await call("mcp.call", {
-          connection_id: connectionId,
-          tool_name: "get_event_campaign_exclusions",
-          arguments: { eventId },
-        }),
-      );
+      const data = await runRead(conn, "get_event_campaign_exclusions", { eventId });
       return {
         eventId,
         ready: data.ready === true,
@@ -486,26 +520,24 @@ export function createEventsMcpAdapter(call: HostCall) {
     },
 
     async createEvent(
-      connectionId: string,
+      conn: ConnectionTarget,
       input: CreateEventInput,
     ): Promise<EventRecord> {
-      const data = unwrapMcpToolResult(
-        await call("mcp.write", {
-          connection_id: connectionId,
-          tool_name: "create_event",
-          arguments: {
-            name: input.name.trim(),
-            ...(input.description?.trim() ? { description: input.description.trim() } : {}),
-            ...(input.startDate ? { startDate: input.startDate } : {}),
-            ...(input.endDate ? { endDate: input.endDate } : {}),
-            ...(input.location?.trim() ? { location: input.location.trim() } : {}),
-            ...(input.venueAddress?.trim() ? { venueAddress: input.venueAddress.trim() } : {}),
-            ...(input.ticketPrice !== undefined ? { ticketPrice: input.ticketPrice } : {}),
-            ...(input.visibility ? { visibility: input.visibility } : {}),
-            ...(input.deliveryMode ? { deliveryMode: input.deliveryMode } : {}),
-          },
-          idempotency_key: nextIdempotencyKey("ev-create"),
-        }),
+      const data = await runWrite(
+        conn,
+        "create_event",
+        {
+          name: input.name.trim(),
+          ...(input.description?.trim() ? { description: input.description.trim() } : {}),
+          ...(input.startDate ? { startDate: input.startDate } : {}),
+          ...(input.endDate ? { endDate: input.endDate } : {}),
+          ...(input.location?.trim() ? { location: input.location.trim() } : {}),
+          ...(input.venueAddress?.trim() ? { venueAddress: input.venueAddress.trim() } : {}),
+          ...(input.ticketPrice !== undefined ? { ticketPrice: input.ticketPrice } : {}),
+          ...(input.visibility ? { visibility: input.visibility } : {}),
+          ...(input.deliveryMode ? { deliveryMode: input.deliveryMode } : {}),
+        },
+        "ev-create",
       );
       const mapped = mapEvent(data.event ?? data);
       if (!mapped) throw new Error("Provider did not return the created event record.");
@@ -513,22 +545,20 @@ export function createEventsMcpAdapter(call: HostCall) {
     },
 
     async checkInAttendee(
-      connectionId: string,
+      conn: ConnectionTarget,
       input: CheckInInput,
     ): Promise<{ ok: boolean; attendanceStatus: AttendanceStatus }> {
-      const data = unwrapMcpToolResult(
-        await call("mcp.write", {
-          connection_id: connectionId,
-          tool_name: "check_in_event_attendee",
-          arguments: {
-            eventId: input.eventId,
-            sessionId: input.sessionId,
-            registrationId: input.registrationId,
-            status: input.status,
-            ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}),
-          },
-          idempotency_key: nextIdempotencyKey("ev-checkin"),
-        }),
+      const data = await runWrite(
+        conn,
+        "check_in_event_attendee",
+        {
+          eventId: input.eventId,
+          sessionId: input.sessionId,
+          registrationId: input.registrationId,
+          status: input.status,
+          ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}),
+        },
+        "ev-checkin",
       );
       return {
         ok: data.ok !== false,
