@@ -141,11 +141,12 @@ export function classifyDevSyncError(rawOutput, { org, installId, artifactId, zi
 }
 
 function runCadence(args, input = undefined) {
-  const res = spawnSync("cadence", args, {
+  const cadenceBin = process.env.CADENCE_BIN || "cadence";
+  const res = spawnSync(cadenceBin, args, {
     encoding: "utf8",
     input: input !== undefined ? JSON.stringify(input) : undefined,
   });
-  if (res.error) throw new Error(`Failed to execute cadence CLI: ${res.error.message}`);
+  if (res.error) throw new Error(`Failed to execute ${cadenceBin} CLI: ${res.error.message}`);
   return {
     ok: res.status === 0,
     status: res.status ?? 1,
