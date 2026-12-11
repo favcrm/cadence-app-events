@@ -1,7 +1,7 @@
 ---
 app: events
 title: Events
-version: '0.2.1'
+version: '0.2.2'
 summary: Manage events, session quotas, registration holds, and door check-ins through your connected FavCRM account.
 needs:
   connections: []
@@ -26,6 +26,9 @@ listing:
     - file: assets/screenshot-checkin.svg
       caption: Door check-in queue with attendance and payment hold badges
   changes:
+    - version: '0.2.2'
+      notes:
+        - Add Hong Kong Traditional Chinese (zh-HK) marketplace listing copy
     - version: '0.2.1'
       notes:
         - Fix duplicate initial mount fetch and make draft creation close immediately
@@ -51,6 +54,16 @@ listing:
         - 區分無逾期的人工付款保留與 15 分鐘線上結帳保留狀態
         - 檢視已完成結算且鎖定數量的不可變報名金額快照
         - 具備 events:write 權限時可直接建立活動草稿並進行現場報到
+    zh-HK:
+      title: 活動管理
+      tagline: 集中管理活動發佈、場次名額及現場簽到 — Powered by FavCRM
+      summary: 透過已連結的 FavCRM 帳戶，統一管理活動發佈與草稿、各場次名額、付款保留狀態及現場簽到，即時掌握參加者名單與門票核銷進度。
+      about: 活動管理為您的工作區提供已發佈與草稿活動、場次名額、人手與網上結帳保留、不可變報名金額快照、推廣排除名單就緒度及快速現場簽到的統一控制台 — Powered by FavCRM。透過公開 OAuth 2.1 MCP 連結 FavCRM 後，Cadence 會即時顯示活動排期與報名記錄，同時將門票、發票及客戶資料保留於 FavCRM。撤銷授權即可即時中斷連線，本應用程式不會儲存任何憑證。
+      can:
+        - 瀏覽已發佈及草稿活動、舉辦形式、場次名額與推廣排除名單狀態
+        - 分開監察無期限的人手付款保留與 15 分鐘網上結帳名額保留
+        - 查閱已完成結算且鎖定數量的不可變報名價格快照與付款明細
+        - 獲得寫入授權後即可建立活動草稿並進行流暢的現場簽到操作
 ---
 
 # Events — Powered by FavCRM
