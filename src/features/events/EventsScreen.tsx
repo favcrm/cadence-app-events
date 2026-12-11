@@ -5,6 +5,7 @@ import { clientFor } from "../../bridge/services";
 import {
   createEventsMcpAdapter,
   hasEventsWriteScope,
+  type ConnectionTarget,
 } from "../../domain/favcrm-mcp-adapter";
 import type {
   ConnectionResolution,
@@ -76,12 +77,9 @@ function Mounted() {
   const [newEventOpen, setNewEventOpen] = useState(false);
 
   const loadRegistrations = useCallback(
-    async (connectionId: string, eventId: string) => {
+    async (connection: ConnectionTarget, eventId: string) => {
       if (!adapter || !eventId) return;
-      const res = await adapter.listEventRegistrations(
-        connState?.connection ?? connectionId,
-        eventId,
-      );
+      const res = await adapter.listEventRegistrations(connection, eventId);
       setRegistrations(res.items);
     },
     [adapter],
@@ -103,7 +101,7 @@ function Mounted() {
           : (list.items[0]?.id ?? "");
       setSelectedEventId(nextEventId);
       if (nextEventId) {
-        await loadRegistrations(resolution.connection.id, nextEventId);
+        await loadRegistrations(resolution.connection, nextEventId);
       } else {
         setRegistrations([]);
       }
@@ -122,7 +120,7 @@ function Mounted() {
     setSelectedEventId(eventId);
     if (connState?.connection && eventId) {
       try {
-        await loadRegistrations(connState.connection.id, eventId);
+        await loadRegistrations(connState.connection, eventId);
       } catch (err) {
         setLoadErr(err instanceof Error ? err.message : "Failed to load registrations.");
       }
@@ -217,7 +215,13 @@ function Mounted() {
       ) : (
         <>
           {!hasEventsWriteScope(activeConn) && (
-            <Notice>{t("app.readOnlyScopeBanner")}</Notice>
+            <Notice
+              state="read-only"
+              onRetry={canConnect && !connectBusy ? () => void handleConnect(activeConn.id) : undefined}
+              retryLabel={t("app.enableEventWrites")}
+            >
+              {t("app.readOnlyScopeBanner")}
+            </Notice>
           )}
           {section === "events" && (
             <EventsListView
@@ -252,7 +256,7 @@ function Mounted() {
           {detailEvent && adapter && (
             <EventDetailDrawer
               adapter={adapter}
-              connectionId={activeConn.id}
+              connection={activeConn}
               event={detailEvent}
               onClose={() => setDetailEvent(null)}
             />
@@ -266,7 +270,7 @@ function Mounted() {
           {newEventOpen && adapter && (
             <NewEventDrawer
               adapter={adapter}
-              connectionId={activeConn.id}
+              connection={activeConn}
               onClose={() => setNewEventOpen(false)}
               onCreated={refreshAll}
             />

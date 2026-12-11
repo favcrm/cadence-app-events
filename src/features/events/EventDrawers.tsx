@@ -4,6 +4,7 @@ import { useUnsavedEdits } from "../../bridge/leave";
 import {
   formatMoneyMinor,
   isQuantityLocked,
+  type ConnectionTarget,
   type createEventsMcpAdapter,
 } from "../../domain/favcrm-mcp-adapter";
 import type {
@@ -20,25 +21,30 @@ type EventsAdapter = ReturnType<typeof createEventsMcpAdapter>;
 
 export function EventDetailDrawer({
   adapter,
-  connectionId,
+  connection,
   event,
   onClose,
 }: {
   adapter: EventsAdapter;
-  connectionId: string;
+  connection: ConnectionTarget;
   event: EventRecord;
   onClose: () => void;
 }) {
   const { t } = useLocale();
   const [exclusions, setExclusions] = useState<CampaignExclusionSummary | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const connId = typeof connection === "string" ? connection : connection.id;
+  const connRev = typeof connection === "string" ? undefined : connection.revision;
 
   useEffect(() => {
     let live = true;
     setExclusions(null);
     setErr(null);
     adapter
-      .getCampaignExclusions(connectionId, event.id)
+      .getCampaignExclusions(
+        connRev !== undefined ? { id: connId, revision: connRev } : connId,
+        event.id,
+      )
       .then((res) => {
         if (live) setExclusions(res);
       })
@@ -48,7 +54,7 @@ export function EventDetailDrawer({
     return () => {
       live = false;
     };
-  }, [adapter, connectionId, event.id]);
+  }, [adapter, connId, connRev, event.id]);
 
   return (
     <DrawerShell
@@ -216,12 +222,12 @@ export function RegistrationDetailDrawer({
 
 export function NewEventDrawer({
   adapter,
-  connectionId,
+  connection,
   onClose,
   onCreated,
 }: {
   adapter: EventsAdapter;
-  connectionId: string;
+  connection: ConnectionTarget;
   onClose: () => void;
   onCreated: () => Promise<void>;
 }) {
@@ -268,7 +274,7 @@ export function NewEventDrawer({
     }
     setBusy(true);
     try {
-      await adapter.createEvent(connectionId, {
+      await adapter.createEvent(connection, {
         name: name.trim(),
         location: location.trim() || undefined,
         startDate: startDate.trim() || undefined,

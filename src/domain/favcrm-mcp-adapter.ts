@@ -22,7 +22,7 @@ import type {
 
 export const FAVCRM_PUBLIC_MCP_ENDPOINT = "https://api.favcrm.io/mcp/oauth";
 export const FAVCRM_CONNECTION_NAME = "FavCRM";
-export const FAVCRM_EVENT_SCOPES = ["events:read"] as const;
+export const FAVCRM_EVENT_SCOPES = ["events:read", "events:write"] as const;
 export const ONLINE_HOLD_WINDOW_MS = 15 * 60 * 1000;
 
 let keySeq = 0;
@@ -383,7 +383,7 @@ export function resolveFavCrmConnection(connections: McpConnectionSummary[]): Co
   return { state: "unconnected", connection: connections[0] ?? null };
 }
 
-type ConnectionTarget = string | Pick<McpConnectionSummary, "id" | "revision">;
+export type ConnectionTarget = string | Pick<McpConnectionSummary, "id" | "revision">;
 
 function connectionTarget(conn: ConnectionTarget): { id: string; revision?: number } {
   return typeof conn === "string" ? { id: conn } : { id: conn.id, revision: conn.revision };

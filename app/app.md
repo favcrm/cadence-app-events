@@ -1,7 +1,7 @@
 ---
 app: events
 title: Events
-version: '0.1.0'
+version: '0.2.0'
 summary: Manage events, session quotas, registration holds, and door check-ins through your connected FavCRM account.
 needs:
   connections: []

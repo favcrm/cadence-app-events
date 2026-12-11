@@ -174,6 +174,7 @@ describe("FavCRM MCP events adapter and domain guardrails", () => {
 
     const conn = await adapter.listConnections();
     expect(conn.state).toBe("active");
+    expect([...FAVCRM_EVENT_SCOPES]).toEqual(["events:read", "events:write"]);
 
     await adapter.startConnect("events", SYNTHETIC_CONNECTION_FULL.id);
     const connectCall = calls.find((c) => c.verb === "mcp.connect");

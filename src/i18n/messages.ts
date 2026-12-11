@@ -13,6 +13,7 @@ export const MESSAGES = {
     "app.save": "Save",
     "app.readOnlyScopeBanner":
       "Connected with read-only scope (events:read). Creating events and recording door check-ins require the provider's events:write scope.",
+    "app.enableEventWrites": "Authorize event writes",
     "nav.events": "Events",
     "nav.sessions": "Sessions",
     "nav.registrations": "Registrations",
@@ -136,6 +137,7 @@ export const MESSAGES = {
     "app.save": "儲存",
     "app.readOnlyScopeBanner":
       "目前已連結唯讀權限（events:read）。建立活動與現場報到需待外部帳戶開啟 events:write 權限後才可使用。",
+    "app.enableEventWrites": "授權活動寫入權限",
     "nav.events": "活動總覽",
     "nav.sessions": "場次時段",
     "nav.registrations": "報名名單",
