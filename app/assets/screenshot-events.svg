@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <rect width="1200" height="750" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="1152" height="702" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <!-- Top Header -->
+  <text x="56" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#0F172A">Events</text>
+  <text x="136" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#64748B">Operational console via connected provider</text>
+  <rect x="1064" y="52" width="80" height="32" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="1104" y="72" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" fill="#0F172A">Refresh</text>
+  <!-- KPI Strip -->
+  <rect x="56" y="108" width="1088" height="84" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <line x1="328" y1="108" x2="328" y2="192" stroke="#E2E8F0"/>
+  <line x1="600" y1="108" x2="600" y2="192" stroke="#E2E8F0"/>
+  <line x1="872" y1="108" x2="872" y2="192" stroke="#E2E8F0"/>
+  <text x="80" y="136" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748B">Published</text>
+  <text x="80" y="168" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#0F172A">4</text>
+  <text x="352" y="136" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748B">Total quota</text>
+  <text x="352" y="168" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#0F172A">240</text>
+  <text x="624" y="136" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748B">Active registrations</text>
+  <text x="624" y="168" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#0F172A">168</text>
+  <text x="896" y="136" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748B">Pending holds</text>
+  <text x="896" y="168" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#0F172A">9</text>
+  <!-- Toolbar -->
+  <rect x="56" y="216" width="804" height="36" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="72" y="239" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#94A3B8">Search event title or venue...</text>
+  <rect x="872" y="216" width="144" height="36" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="888" y="239" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#0F172A">All statuses</text>
+  <rect x="1028" y="216" width="116" height="36" rx="6" fill="#18181B"/>
+  <text x="1086" y="239" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF">New event</text>
+  <!-- Table -->
+  <rect x="56" y="276" width="1088" height="408" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="56" y="276" width="1088" height="42" rx="8" fill="#F8FAFC"/>
+  <line x1="56" y1="318" x2="1144" y2="318" stroke="#E2E8F0"/>
+  <text x="80" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">EVENT</text>
+  <text x="450" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">STATUS</text>
+  <text x="580" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">MODE</text>
+  <text x="720" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">TICKET PRICE</text>
+  <text x="890" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">REGISTRATIONS</text>
+  <text x="1040" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">START</text>
+  <!-- Row 1 -->
+  <text x="80" y="362" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Q1 Member Open House</text>
+  <rect x="450" y="344" width="76" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="488" y="360" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#047857">Published</text>
+  <text x="580" y="362" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">In person</text>
+  <text x="720" y="362" font-family="monospace" font-size="14" fill="#0F172A">HK$200.00</text>
+  <text x="890" y="362" font-family="monospace" font-size="14" fill="#0F172A">48 / 60</text>
+  <text x="1040" y="362" font-family="monospace" font-size="13" fill="#475569">2026-12-20</text>
+  <line x1="56" y1="392" x2="1144" y2="392" stroke="#F1F5F9"/>
+  <!-- Row 2 -->
+  <text x="80" y="436" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Partner Onboarding Workshop</text>
+  <rect x="450" y="418" width="76" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="488" y="434" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#047857">Published</text>
+  <text x="580" y="436" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Hybrid</text>
+  <text x="720" y="436" font-family="monospace" font-size="14" fill="#0F172A">HK$350.00</text>
+  <text x="890" y="436" font-family="monospace" font-size="14" fill="#0F172A">76 / 80</text>
+  <text x="1040" y="436" font-family="monospace" font-size="13" fill="#475569">2026-12-22</text>
+  <line x1="56" y1="466" x2="1144" y2="466" stroke="#F1F5F9"/>
+  <!-- Row 3 -->
+  <text x="80" y="510" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Regional Community Roundtable</text>
+  <rect x="450" y="492" width="54" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="477" y="508" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#B45309">Draft</text>
+  <text x="580" y="510" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">Online</text>
+  <text x="720" y="510" font-family="monospace" font-size="14" fill="#0F172A">HK$0.00</text>
+  <text x="890" y="510" font-family="monospace" font-size="14" fill="#0F172A">0 / 100</text>
+  <text x="1040" y="510" font-family="monospace" font-size="13" fill="#475569">2027-01-08</text>
+  <line x1="56" y1="540" x2="1144" y2="540" stroke="#F1F5F9"/>
+  <!-- Row 4 -->
+  <text x="80" y="584" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Annual Customer Briefing</text>
+  <rect x="450" y="566" width="76" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="488" y="582" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#047857">Published</text>
+  <text x="580" y="584" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#334155">In person</text>
+  <text x="720" y="584" font-family="monospace" font-size="14" fill="#0F172A">HK$480.00</text>
+  <text x="890" y="584" font-family="monospace" font-size="14" fill="#0F172A">44 / 50</text>
+  <text x="1040" y="584" font-family="monospace" font-size="13" fill="#475569">2027-01-15</text>
+</svg>

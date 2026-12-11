@@ -71,6 +71,7 @@ function Mounted() {
 
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [selectedEventId, setSelectedEventId] = useState("");
+  const selectedEventIdRef = useRef("");
   const [registrations, setRegistrations] = useState<EventRegistrationItem[]>([]);
   const [detailEvent, setDetailEvent] = useState<EventRecord | null>(null);
   const [detailRegistration, setDetailRegistration] = useState<EventRegistrationItem | null>(null);
@@ -85,38 +86,50 @@ function Mounted() {
     [adapter],
   );
 
-  const refreshAll = useCallback(async () => {
-    if (!adapter) return;
-    setBusy(true);
-    setLoadErr(null);
-    try {
-      const resolution = await adapter.listConnections();
-      setConnState(resolution);
-      if (resolution.state !== "active" || !resolution.connection) return;
-      const list = await adapter.listEvents(resolution.connection);
-      setEvents(list.items);
-      const nextEventId =
-        list.items.some((e) => e.id === selectedEventId)
-          ? selectedEventId
-          : (list.items[0]?.id ?? "");
-      setSelectedEventId(nextEventId);
-      if (nextEventId) {
-        await loadRegistrations(resolution.connection, nextEventId);
-      } else {
-        setRegistrations([]);
+  const refreshAll = useCallback(
+    async (options?: { awaitRegistrations?: boolean }) => {
+      if (!adapter) return;
+      setBusy(true);
+      setLoadErr(null);
+      try {
+        const resolution = await adapter.listConnections();
+        setConnState(resolution);
+        if (resolution.state !== "active" || !resolution.connection) return;
+        const list = await adapter.listEvents(resolution.connection);
+        setEvents(list.items);
+        const currentSelectedId = selectedEventIdRef.current;
+        const nextEventId =
+          list.items.some((e) => e.id === currentSelectedId)
+            ? currentSelectedId
+            : (list.items[0]?.id ?? "");
+        selectedEventIdRef.current = nextEventId;
+        setSelectedEventId(nextEventId);
+        if (nextEventId) {
+          if (options?.awaitRegistrations === false) {
+            void loadRegistrations(resolution.connection, nextEventId).catch((err) => {
+              setLoadErr(err instanceof Error ? err.message : "Failed to load registrations.");
+            });
+          } else {
+            await loadRegistrations(resolution.connection, nextEventId);
+          }
+        } else {
+          setRegistrations([]);
+        }
+      } catch (err) {
+        setLoadErr(err instanceof Error ? err.message : "Failed to load events.");
+      } finally {
+        setBusy(false);
       }
-    } catch (err) {
-      setLoadErr(err instanceof Error ? err.message : "Failed to load events.");
-    } finally {
-      setBusy(false);
-    }
-  }, [adapter, loadRegistrations, selectedEventId]);
+    },
+    [adapter, loadRegistrations],
+  );
 
   useEffect(() => {
     if (adapter) void refreshAll();
   }, [adapter, refreshAll]);
 
   const handleSelectEventId = async (eventId: string) => {
+    selectedEventIdRef.current = eventId;
     setSelectedEventId(eventId);
     if (connState?.connection && eventId) {
       try {
@@ -272,7 +285,7 @@ function Mounted() {
               adapter={adapter}
               connection={activeConn}
               onClose={() => setNewEventOpen(false)}
-              onCreated={refreshAll}
+              onCreated={() => refreshAll({ awaitRegistrations: false })}
             />
           )}
         </>
